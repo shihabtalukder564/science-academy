@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Science Academy Student Information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --orange:#e86a00;
+    --orange-dark:#bc5200;
+    --orange-soft:#ffefe0;
+    --orange-line:#f3cda6;
+    --bg:#f5f5f3;
+    --panel:#ffffff;
+    --ink:#221a14;
+    --muted:#6f6259;
+    --line:#e7e0d9;
+    --ok-bg:#e9f7ee;
+    --ok-ink:#17613e;
+    --warn-bg:#fff4e0;
+    --warn-ink:#7a4a06;
+    --danger:#b3352b;
+    --danger-bg:#fdf0ef;
+    --field-bg:#ffffff;
+    --head-row:#fff3e6;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --orange:#ff8b26;
+      --orange-dark:#ff8b26;
+      --orange-soft:#3a2410;
+      --orange-line:#6b4423;
+      --bg:#16120e;
+      --panel:#211b16;
+      --ink:#f5ede6;
+      --muted:#b8a99d;
+      --line:#3a3129;
+      --ok-bg:#173527;
+      --ok-ink:#8fe0b2;
+      --warn-bg:#3d2c10;
+      --warn-ink:#ffd9a0;
+      --danger:#ff9a90;
+      --danger-bg:#3d1d1a;
+      --field-bg:#2a231d;
+      --head-row:#332619;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  header{
+    background:linear-gradient(120deg,#c25700,#e86a00 55%,#f58a1f);
+    color:#fff;
+    padding:26px 5% 22px;
+  }
+  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);line-height:1.25;font-weight:700}
+  header p{margin:6px 0 0;font-size:15px;opacity:.94}
+  main{max-width:1320px;margin:20px auto 32px;padding:0 14px}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+  h2{font-size:19px;margin:0 0 14px;font-weight:700}
+  h2 .step{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;
+    background:var(--orange);color:#fff;font-size:15px;margin-right:8px;vertical-align:2px;
+  }
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+  button,.btn-link{
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:9px 15px;
+    font:inherit;font-weight:600;font-size:15px;
+    cursor:pointer;
+    background:var(--orange-soft);
+    color:var(--ink);
+    text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:2.75rem;
+  }
+  button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+  button.primary:hover{background:var(--orange-dark)}
+  button.danger{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+  button.small{min-height:2.25rem;padding:5px 12px;font-size:14px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .status{padding:12px 14px;border-radius:9px;background:var(--warn-bg);color:var(--warn-ink);margin:12px 0;font-size:15px;line-height:1.55}
+  .status.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .small{font-size:13.5px;color:var(--muted);line-height:1.65;margin:8px 0 0}
+  .steps{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.7;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  label{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px}
+  input,select{
+    width:100%;padding:9px 10px;
+    border:1px solid var(--line);border-radius:8px;
+    font:inherit;font-size:15px;
+    background:var(--field-bg);color:var(--ink);
+  }
+  input:focus,select:focus{outline:2px solid var(--orange);outline-offset:0;border-color:var(--orange)}
+  .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar h2{margin:0}
+  .tools{display:flex;gap:9px;flex-wrap:wrap}
+  .tools input{width:min(300px,100%)}
+  .tools select{width:auto;min-width:150px}
+  .total{font-size:21px;font-weight:700;color:var(--orange-dark);margin:2px 0 14px}
+  .count-card{
+    background:linear-gradient(120deg,#c25700,#e86a00 55%,#f58a1f);
+    color:#fff;border-radius:14px;padding:22px 20px;margin-bottom:16px;text-align:center;
+    box-shadow:0 4px 14px rgba(200,90,0,.25);
+  }
+  .count-card .big{font-size:clamp(26px,5vw,38px);font-weight:700;line-height:1.3;margin:0}
+  .count-card .sub{font-size:15px;opacity:.95;margin:6px 0 0}
+  .filter-note{font-size:14.5px;color:var(--muted);margin:0 0 12px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:1280px;font-size:13.5px}
+  table.safe-table{min-width:780px;font-size:14.5px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+  th{background:var(--head-row);position:sticky;top:0;font-weight:600}
+  .empty{text-align:center;padding:26px 14px;color:var(--muted);white-space:normal}
+  .hidden{display:none!important}
+  .cards{display:none}
+  .card{
+    border:1px solid var(--line);border-radius:11px;padding:13px 14px;margin-bottom:10px;background:var(--panel);
+  }
+  .card .nm{font-weight:700;font-size:16.5px;margin:0 0 4px}
+  .card .row{font-size:14px;line-height:1.6;color:var(--muted)}
+  .card .row b{color:var(--ink);font-weight:600}
+  .card .acts{display:flex;gap:8px;margin-top:10px}
+  .adminbar{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    background:var(--orange-soft);border:1px solid var(--orange-line);border-radius:12px;
+    padding:12px 16px;margin-bottom:16px;font-weight:700;
+  }
+  .pwbox{max-width:420px;display:grid;gap:12px}
+  .err{color:var(--danger);font-size:14.5px;margin:0;min-height:1.2em}
+  .okmsg{color:var(--ok-ink);font-size:14.5px;margin:0;min-height:1.2em}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;padding:4px 0 30px}
+  #copyTap{cursor:pointer;padding:10px 14px;display:inline-block}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){
+    .tablewrap{display:none}
+    .cards{display:block}
+  }
+  @media(max-width:520px){
+    .grid{grid-template-columns:1fr}
+    .panel{padding:15px}
+    header{padding:20px 16px 17px}
+    .tools{width:100%}
+    .tools input,.tools select{flex:1 1 140px}
+    .total{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<header id="siteHeader">
+  <h1>Science Academy Student Information</h1>
+  <p>শিক্ষার্থীদের তালিকা ও মোট শিক্ষার্থী সংখ্যা</p>
+</header>
+
+<main>
+  <!-- শিক্ষার্থীদের অংশ: মোট সংখ্যা, নিজের ফর্ম, আর তালিকা -->
+  <div id="studentView">
+    <div class="count-card" role="status" aria-live="polite">
+      <p class="big" id="count">মোট শিক্ষার্থী: ০ জন</p>
+      <p class="sub">Science Academy-তে এখন পর্যন্ত যারা তথ্য জমা দিয়েছে</p>
+    </div>
+
+    <section class="panel" id="publicFormPanel">
+      <h2>শিক্ষার্থীর তথ্য পূরণ করুন</h2>
+      <p class="small" style="margin-bottom:14px">নিচের সব ঘর ঠিকমতো পূরণ করে “তথ্য জমা দিন” চাপুন। নামের ঘরটি অবশ্যই পূরণ করতে হবে। মোবাইল নম্বর 01 দিয়ে শুরু হয়ে মোট ১১টি সংখ্যা হতে হবে।</p>
+      <form id="publicForm">
+        <div class="grid" id="publicFields"></div>
+        <p class="err" id="publicErr"></p>
+        <p class="okmsg" id="publicMsg" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button class="primary" type="submit" id="publicSubmitBtn">তথ্য জমা দিন</button>
+          <button type="button" id="publicCancelBtn">ফর্ম পরিষ্কার করুন</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0">শিক্ষার্থীদের তালিকা</h2>
+        <div class="tools">
+          <select id="classFilter" aria-label="শ্রেণি দিয়ে ছাঁকুন"></select>
+          <input id="search" type="search" placeholder="নাম বা স্কুল দিয়ে খুঁজুন..." aria-label="খুঁজুন" />
+        </div>
+      </div>
+      <p class="filter-note" id="filterCount"></p>
+      <div class="tablewrap">
+        <table class="safe-table">
+          <thead><tr id="sHead"></tr></thead>
+          <tbody id="sBody"></tbody>
+        </table>
+      </div>
+      <div class="cards" id="sCards"></div>
+    </section>
+  </div>
+
+  <!-- অ্যাডমিন অংশ: লুকানো, পাসওয়ার্ড দিয়ে খোলে -->
+  <div id="adminView" class="hidden">
+
+    <section class="panel" id="adminLock">
+      <h2>অ্যাডমিন প্যানেল</h2>
+      <div id="createPwBox" class="hidden">
+        <p class="small" style="margin-bottom:14px">এই প্যানেল শুধু আপনার (অ্যাডমিন) জন্য। প্রথমবার নিজের পছন্দের একটি পাসওয়ার্ড তৈরি করুন — এরপর থেকে এই পাসওয়ার্ড দিয়েই প্যানেল খুলবে। পাসওয়ার্ডটি শুধু এই ব্রাউজারেই থাকে; এটি একটি সাধারণ তালা, তাই পাসওয়ার্ডটি মনে রাখুন আর কাউকে পাঠাবেন না।</p>
+        <form id="createPwForm" class="pwbox">
+          <div>
+            <label for="newPw">নতুন পাসওয়ার্ড</label>
+            <input id="newPw" type="password" autocomplete="new-password" />
+          </div>
+          <div>
+            <label for="newPw2">আবার একই পাসওয়ার্ড</label>
+            <input id="newPw2" type="password" autocomplete="new-password" />
+          </div>
+          <p class="err" id="createMsg"></p>
+          <button class="primary" type="submit">পাসওয়ার্ড তৈরি করে প্যানেল খুলুন</button>
+        </form>
+      </div>
+      <div id="enterPwBox" class="hidden">
+        <p class="small" style="margin-bottom:14px">প্যানেল খুলতে আপনার অ্যাডমিন পাসওয়ার্ডটি দিন।</p>
+        <form id="enterPwForm" class="pwbox">
+          <div>
+            <label for="enterPw">অ্যাডমিন পাসওয়ার্ড</label>
+            <input id="enterPw" type="password" autocomplete="current-password" />
+          </div>
+          <p class="err" id="enterMsg"></p>
+          <button class="primary" type="submit">প্যানেল খুলুন</button>
+        </form>
+      </div>
+      <div class="actions">
+        <button type="button" id="cancelAdminBtn">ফিরে যান</button>
+      </div>
+    </section>
+
+    <div id="adminContent" class="hidden">
+      <div class="adminbar">
+        <span>অ্যাডমিন প্যানেল খোলা আছে</span>
+        <button type="button" id="lockBtn" class="small">লক করে শিক্ষার্থীদের পেজে ফিরুন</button>
+      </div>
+
+      <!-- ১. Excel ফাইল -->
+      <section class="panel">
+        <h2><span class="step">১</span>Excel ফাইল</h2>
+        <div class="actions">
+          <button class="primary" id="connectBtn" type="button">মূল Excel ফাইল Connect করুন</button>
+          <button id="openBtn" type="button">Excel ফাইল খুলুন (ফোনের জন্য)</button>
+          <a class="btn-link" href="data:application/octet-stream;base64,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" download="Student_Data_Table_S.A.xlsx">মূল Excel শিট Download করুন</a>
+          <button id="downloadBtn" type="button">আপডেট Excel Download করুন</button>
+          <input class="hidden" id="fileInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        </div>
+        <div id="status" class="status">প্রথমে Excel ফাইলটি খুলুন। ল্যাপটপের Chrome বা Edge-এ “মূল Excel ফাইল Connect করুন” চাপলে তথ্য সরাসরি মূল ফাইলেই Save হবে। ফোনে ফাইল খুলে কাজ শেষে “আপডেট Excel Download করুন” চাপুন।</div>
+        <ol class="steps">
+          <li>ল্যাপটপে: “মূল Excel ফাইল Connect করুন” চাপুন → Excel ফাইলটি বাছুন → অনুমতি দিন। এরপর তথ্য যোগ করলেই মূল ফাইলে Save হবে।</li>
+          <li>ফোনে: “Excel ফাইল খুলুন (ফোনের জন্য)” চাপুন → ফাইলটি বাছুন → তথ্য যোগ করুন → শেষে “আপডেট Excel Download করুন” চাপুন।</li>
+          <li>Excel ফাইলটি অন্য জায়গায় খোলা থাকলে আগে বন্ধ করুন, না হলে Save নাও হতে পারে।</li>
+        </ol>
+        <p class="small">সাবধান: এই শিটে শিক্ষার্থীর মোবাইল নম্বর, ঠিকানা ও জন্ম তারিখ থাকে। ফাইলটি শুধু নিজের কাছে রাখুন। শিক্ষার্থীরা পেজে শুধু নাম, স্কুল, শ্রেণি, গ্রুপ, ব্যাচের সময় আর বিষয় দেখতে পায় — বাকি তথ্য শুধু এই প্যানেলেই থাকে।</p>
+      </section>
+
+      <!-- ২. ফর্ম -->
+      <section class="panel" id="formPanel">
+        <h2><span class="step">২</span>শিক্ষার্থীর তথ্য যোগ / বদলান</h2>
+        <form id="studentForm">
+          <div class="grid" id="fields"></div>
+          <div class="actions">
+            <button class="primary" type="submit" id="submitBtn">তথ্য যোগ করুন</button>
+            <button type="button" id="cancelBtn">ফর্ম পরিষ্কার করুন</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ৩. সব তথ্যসহ তালিকা -->
+      <section class="panel">
+        <div class="toolbar">
+          <h2 style="margin:0"><span class="step">৩</span>সব তথ্যসহ তালিকা <span id="adminCount"></span></h2>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr id="head"></tr></thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <!-- পাসওয়ার্ড বদলান -->
+      <section class="panel">
+        <h2>অ্যাডমিন পাসওয়ার্ড বদলান</h2>
+        <form id="changePwForm" class="pwbox">
+          <div>
+            <label for="curPw">বর্তমান পাসওয়ার্ড</label>
+            <input id="curPw" type="password" autocomplete="current-password" />
+          </div>
+          <div>
+            <label for="chgPw">নতুন পাসওয়ার্ড</label>
+            <input id="chgPw" type="password" autocomplete="new-password" />
+          </div>
+          <div>
+            <label for="chgPw2">আবার একই নতুন পাসওয়ার্ড</label>
+            <input id="chgPw2" type="password" autocomplete="new-password" />
+          </div>
+          <p class="okmsg" id="chgMsg"></p>
+          <button class="primary" type="submit">পাসওয়ার্ড বদলান</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <footer><span id="copyTap">© Science Academy</span></footer>
+</main>
+
+<!-- পেজের ভেতরের নিশ্চিতকরণ ঘর -->
+<div id="confirmBox" class="hidden" style="position:fixed;inset:0;background:rgba(20,12,6,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px">
+  <div style="background:var(--panel);color:var(--ink);border-radius:14px;padding:20px;max-width:420px;width:100%;border:1px solid var(--line)">
+    <p id="confirmMsg" style="margin:0 0 16px;font-size:16px;line-height:1.6"></p>
+    <div style="display:flex;gap:9px;justify-content:flex-end">
+      <button type="button" id="confirmNo">না</button>
+      <button type="button" id="confirmYes" class="primary">হ্যাঁ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function askConfirm(msg){
+  return new Promise(function(resolve){
+    var box = document.getElementById("confirmBox");
+    document.getElementById("confirmMsg").textContent = msg;
+    box.classList.remove("hidden");
+    var yes = document.getElementById("confirmYes");
+    var no = document.getElementById("confirmNo");
+    function done(v){
+      box.classList.add("hidden");
+      yes.onclick = null; no.onclick = null;
+      resolve(v);
+    }
+    yes.onclick = function(){ done(true); };
+    no.onclick = function(){ done(false); };
+  });
+}
+var headers = ["Student Name","School/College Name","Class","Group","Batch Time","Mother’s Name","Father’s Name","Present Address","Religion","Date of Birth","Blood Group","Student Mobile","Mother Mobile","Father Mobile","Subjects"];
+var bn = ["শিক্ষার্থীর নাম","স্কুল/কলেজের নাম","শ্রেণি","গ্রুপ","ব্যাচের সময়","মাতার নাম","পিতার নাম","বর্তমান ঠিকানা","ধর্ম","জন্ম তারিখ","রক্তের গ্রুপ","শিক্ষার্থীর মোবাইল নম্বর","মাতার মোবাইল নম্বর","পিতার মোবাইল নম্বর","বিষয়সমূহ"];
+var PLACEHOLDERS = ["যেমন: আপনার পুরো নাম লিখুন","যেমন: আপনার স্কুল বা কলেজের নাম","বাছুন","Science","যেমন: সকাল ৮টা – ১০টা","যেমন: মাতার পুরো নাম","যেমন: পিতার পুরো নাম","যেমন: গ্রাম/এলাকা, থানা, জেলা","যেমন: ইসলাম","জন্ম তারিখ বাছুন","বাছুন","যেমন: 01XXXXXXXXX","যেমন: 01XXXXXXXXX","যেমন: 01XXXXXXXXX","যেমন: গণিত, ইংরেজি, বিজ্ঞান"];
+var CLASSES = ["ষষ্ঠ শ্রেণি","সপ্তম শ্রেণি","অষ্টম শ্রেণি","নবম শ্রেণি","দশম শ্রেণি","একাদশ শ্রেণি","দ্বাদশ শ্রেণি"];
+var CLASS_BY_NUM = {"6":"ষষ্ঠ শ্রেণি","7":"সপ্তম শ্রেণি","8":"অষ্টম শ্রেণি","9":"নবম শ্রেণি","10":"দশম শ্রেণি","11":"একাদশ শ্রেণি","12":"দ্বাদশ শ্রেণি"};
+var BLOOD = ["","A+","A-","B+","B-","O+","O-","AB+","AB-"];
+var SAFE_COLS = [0,1,2,3,4,14]; // শিক্ষার্থীরা শুধু এই কলামগুলো দেখবে
+
+var records = [], fileHandle = null, workbook = null, sheetName = "Student List",
+    editIndex = -1, fileName = "Student_Data_Table_S.A.xlsx", dirty = false,
+    adminUnlocked = false;
+
+var STORAGE_KEY = "scienceAcademyStudentsV1";
+function saveLocal(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch(e){}
+}
+function loadLocal(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    var parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) records = parsed.map(function(r){ return normalizeRecord(Array.isArray(r) ? r : headers.map(function(){ return ""; })); });
+  } catch(e){}
+}
+function recordKey(r){
+  return String(r[0] == null ? "" : r[0]).trim().toLowerCase() + "|" + String(r[11] == null ? "" : r[11]).trim();
+}
+
+function $(id){ return document.getElementById(id); }
+function status(msg, type){
+  var el = $("status");
+  el.textContent = msg;
+  el.className = "status" + (type === "ok" ? " ok" : "");
+}
+function normHeader(v){
+  return String(v == null ? "" : v).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ");
+}
+function toISODate(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function normalizeDate(v){
+  if (v instanceof Date) return isNaN(v) ? "" : toISODate(v);
+  var s = String(v == null ? "" : v).trim();
+  if (!s) return "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  var d = new Date(s);
+  return isNaN(d) ? s : toISODate(d);
+}
+function normalizeMobile(v){
+  var s = String(v == null ? "" : v).trim().replace(/[\s-]/g,"");
+  if (/^8801\d{9}$/.test(s)) s = "0" + s.slice(3);
+  if (/^1\d{9}$/.test(s)) s = "0" + s;
+  return s;
+}
+function normalizeClass(v){
+  var s = String(v == null ? "" : v).trim();
+  if (!s) return "";
+  if (CLASSES.indexOf(s) >= 0) return s;
+  var conv = s.replace(/[০-৯]/g, function(c){ return "০১২৩৪৫৬৭৮৯".indexOf(c); });
+  var m = conv.match(/(?:^|\D)(1[0-2]|[6-9])(?:\D|$)/);
+  if (m && CLASS_BY_NUM[m[1]]) return CLASS_BY_NUM[m[1]];
+  if (CLASS_BY_NUM[conv]) return CLASS_BY_NUM[conv];
+  return s;
+}
+function normalizeGroup(v){
+  var s = String(v == null ? "" : v).trim();
+  if (!s) return "Science";
+  if (s === "সায়েন্স" || s.toLowerCase() === "science") return "Science";
+  return s;
+}
+function normalizeRecord(row){
+  return headers.map(function(_, i){
+    if (i === 9) return normalizeDate(row[i]);
+    if (i === 2) return normalizeClass(row[i]);
+    if (i === 3) return normalizeGroup(row[i]);
+    if (i >= 11 && i <= 13) return normalizeMobile(row[i]);
+    return String(row[i] == null ? "" : row[i]).trim();
+  });
+}
+
+/* ---------- অ্যাডমিন পাসওয়ার্ড (শুধু হ্যাশ, এই ব্রাউজারেই থাকে) ---------- */
+var ADMIN_KEY = "scienceAcademyAdminHash";
+function getAdminHash(){ try { return localStorage.getItem(ADMIN_KEY) || ""; } catch(e){ return ""; } }
+function setAdminHash(h){ try { localStorage.setItem(ADMIN_KEY, h); } catch(e){} }
+async function hashPw(pw){
+  var s = "science-academy::" + pw;
+  if (window.crypto && crypto.subtle && crypto.subtle.digest){
+    try {
+      var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+    } catch(e){}
+  }
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (var i = 0; i < s.length; i++){
+    var ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "f" + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+function showLock(){
+  $("adminContent").classList.add("hidden");
+  $("adminLock").classList.remove("hidden");
+  var has = !!getAdminHash();
+  $("createPwBox").classList.toggle("hidden", has);
+  $("enterPwBox").classList.toggle("hidden", !has);
+  $("createMsg").textContent = "";
+  $("enterMsg").textContent = "";
+  $("newPw").value = ""; $("newPw2").value = ""; $("enterPw").value = "";
+}
+function unlockAdmin(){
+  adminUnlocked = true;
+  $("adminLock").classList.add("hidden");
+  $("adminContent").classList.remove("hidden");
+}
+function openAdmin(){
+  $("studentView").classList.add("hidden");
+  $("adminView").classList.remove("hidden");
+  if (adminUnlocked) unlockAdmin(); else showLock();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function closeAdmin(){
+  adminUnlocked = false;
+  $("adminView").classList.add("hidden");
+  $("studentView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+var headClicks = [];
+$("siteHeader").addEventListener("click", function(){
+  var now = Date.now();
+  headClicks = headClicks.filter(function(t){ return now - t <= 800; });
+  headClicks.push(now);
+  if (headClicks.length >= 3){ headClicks = []; openAdmin(); }
+});
+$("copyTap").addEventListener("click", function(){ openAdmin(); });
+$("cancelAdminBtn").onclick = closeAdmin;
+$("lockBtn").onclick = closeAdmin;
+
+$("createPwForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var a = $("newPw").value, b = $("newPw2").value;
+  if (a.length < 4){ $("createMsg").textContent = "পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন।"; return; }
+  if (a !== b){ $("createMsg").textContent = "দুইবার দেওয়া পাসওয়ার্ড মেলেনি। আবার ঠিক করে লিখুন।"; return; }
+  setAdminHash(await hashPw(a));
+  unlockAdmin();
+  status("অ্যাডমিন পাসওয়ার্ড তৈরি হয়ে গেছে। এখন Excel ফাইল Connect করে তথ্য যোগ করুন।", "ok");
+});
+$("enterPwForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var h = await hashPw($("enterPw").value);
+  if (h === getAdminHash()){ unlockAdmin(); }
+  else { $("enterMsg").textContent = "পাসওয়ার্ড মেলেনি। আবার ঠিক করে লিখুন।"; }
+});
+$("changePwForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var msg = $("chgMsg");
+  msg.className = "err"; msg.textContent = "";
+  var cur = $("curPw").value, a = $("chgPw").value, b = $("chgPw2").value;
+  if ((await hashPw(cur)) !== getAdminHash()){ msg.textContent = "বর্তমান পাসওয়ার্ড মেলেনি।"; return; }
+  if (a.length < 4){ msg.textContent = "নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন।"; return; }
+  if (a !== b){ msg.textContent = "দুইবার দেওয়া নতুন পাসওয়ার্ড মেলেনি।"; return; }
+  setAdminHash(await hashPw(a));
+  $("curPw").value = ""; $("chgPw").value = ""; $("chgPw2").value = "";
+  msg.className = "okmsg";
+  msg.textContent = "পাসওয়ার্ড বদলে গেছে।";
+});
+
+/* ---------- ফর্ম আর তালিকার কাঠামো ---------- */
+function buildFields(container, prefix){
+  if (!container) return;
+  container.innerHTML = "";
+  headers.forEach(function(h, i){
+    var d = document.createElement("div");
+    var l = document.createElement("label");
+    l.textContent = bn[i] + (i === 0 ? " *" : "");
+    l.htmlFor = prefix + i;
+    var inp;
+    if (i === 2){
+      inp = document.createElement("select");
+      var o0 = document.createElement("option");
+      o0.value = ""; o0.textContent = "বাছুন";
+      inp.appendChild(o0);
+      CLASSES.forEach(function(c){
+        var o = document.createElement("option");
+        o.value = c; o.textContent = c;
+        inp.appendChild(o);
+      });
+    } else if (i === 3){
+      inp = document.createElement("select");
+      var og = document.createElement("option");
+      og.value = "Science"; og.textContent = "সায়েন্স (Science)";
+      inp.appendChild(og);
+    } else if (i === 10){
+      inp = document.createElement("select");
+      BLOOD.forEach(function(b){
+        var o = document.createElement("option");
+        o.value = b; o.textContent = b || "বাছুন";
+        inp.appendChild(o);
+      });
+    } else {
+      inp = document.createElement("input");
+      if (i === 9){ inp.type = "date"; inp.setAttribute("aria-label", bn[i]); }
+      else if (i >= 11 && i <= 13){ inp.type = "tel"; inp.inputMode = "numeric"; inp.placeholder = PLACEHOLDERS[i]; inp.maxLength = 11; }
+      else { inp.type = "text"; inp.placeholder = PLACEHOLDERS[i]; }
+    }
+    if (inp.tagName === "SELECT") inp.setAttribute("aria-label", bn[i]);
+    inp.name = prefix + i; inp.id = prefix + i;
+    if (i === 0) inp.required = true;
+    d.appendChild(l); d.appendChild(inp);
+    container.appendChild(d);
+  });
+}
+function setup(){
+  buildFields($("fields"), "f");
+  buildFields($("publicFields"), "pf");
+  $("head").innerHTML = "<th>#</th>" + headers.map(function(h){ return "<th>" + h + "</th>"; }).join("") + "<th>কাজ</th>";
+  $("sHead").innerHTML = "<th>#</th>" + SAFE_COLS.map(function(ci){ return "<th>" + bn[ci] + "</th>"; }).join("");
+
+  var cf = $("classFilter");
+  cf.innerHTML = "";
+  var all = document.createElement("option");
+  all.value = ""; all.textContent = "সব শ্রেণি";
+  cf.appendChild(all);
+  CLASSES.forEach(function(c){
+    var o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    cf.appendChild(o);
+  });
+}
+
+function filteredList(){
+  var q = $("search").value.trim().toLowerCase();
+  var cf = $("classFilter").value;
+  return records.map(function(r, i){ return { r: r, i: i }; }).filter(function(x){
+    if (cf && x.r[2] !== cf) return false;
+    if (!q) return true;
+    return SAFE_COLS.some(function(ci){ return String(x.r[ci] == null ? "" : x.r[ci]).toLowerCase().indexOf(q) >= 0; });
+  });
+}
+
+/* ---------- শিক্ষার্থীদের তালিকা: শুধু নিরাপদ কলাম ---------- */
+function renderStudent(){
+  var list = filteredList();
+  $("count").textContent = "মোট শিক্ষার্থী: " + records.length + " জন";
+  var fc = $("filterCount");
+  if (fc) fc.textContent = list.length !== records.length ? "খুঁজে পাওয়া গেছে: " + list.length + " জন" : "";
+  var body = $("sBody");
+  body.innerHTML = "";
+  var cards = $("sCards");
+  cards.innerHTML = "";
+  if (!list.length){
+    var msg = records.length ? "খুঁজে কোনো শিক্ষার্থী পাওয়া যায়নি।" : "এখনো কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।";
+    var tr = document.createElement("tr");
+    var td = document.createElement("td");
+    td.className = "empty"; td.colSpan = SAFE_COLS.length + 1;
+    td.textContent = msg;
+    tr.appendChild(td); body.appendChild(tr);
+    var ce = document.createElement("p");
+    ce.className = "empty";
+    ce.textContent = msg;
+    cards.appendChild(ce);
+    return;
+  }
+  list.forEach(function(item, n){
+    var r = item.r;
+    var tr = document.createElement("tr");
+    var num = document.createElement("td");
+    num.textContent = n + 1;
+    tr.appendChild(num);
+    SAFE_COLS.forEach(function(ci){
+      var td = document.createElement("td");
+      td.textContent = r[ci] == null ? "" : r[ci];
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+
+    var card = document.createElement("div");
+    card.className = "card";
+    var nm = document.createElement("p");
+    nm.className = "nm";
+    nm.textContent = (n + 1) + ". " + (r[0] || "");
+    card.appendChild(nm);
+    var lines = [
+      ["শ্রেণি", r[2]], ["গ্রুপ", r[3]], ["ব্যাচের সময়", r[4]],
+      ["স্কুল/কলেজ", r[1]], ["বিষয়সমূহ", r[14]]
+    ];
+    lines.forEach(function(pair){
+      if (!pair[1]) return;
+      var row = document.createElement("div");
+      row.className = "row";
+      var b = document.createElement("b");
+      b.textContent = pair[0] + ": ";
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(pair[1]));
+      card.appendChild(row);
+    });
+    cards.appendChild(card);
+  });
+}
+
+/* ---------- অ্যাডমিন তালিকা: সব ১৫ কলাম, বদলান/মুছুনসহ ---------- */
+function renderAdmin(){
+  $("adminCount").textContent = "— মোট: " + records.length + " জন";
+  var body = $("body");
+  body.innerHTML = "";
+  var cards = $("cards");
+  cards.innerHTML = "";
+  if (!records.length){
+    var tr = document.createElement("tr");
+    var td = document.createElement("td");
+    td.className = "empty"; td.colSpan = 17;
+    td.textContent = "এখনো কোনো শিক্ষার্থীর তথ্য নেই। প্রথমে Excel ফাইলটি খুলুন, তারপর উপরের ফর্মে তথ্য যোগ করুন।";
+    tr.appendChild(td); body.appendChild(tr);
+    var ce = document.createElement("p");
+    ce.className = "empty";
+    ce.textContent = td.textContent;
+    cards.appendChild(ce);
+    return;
+  }
+  records.forEach(function(r, i){
+    var tr = document.createElement("tr");
+    var num = document.createElement("td");
+    num.textContent = i + 1;
+    tr.appendChild(num);
+    r.forEach(function(v){
+      var td = document.createElement("td");
+      td.textContent = v == null ? "" : v;
+      tr.appendChild(td);
+    });
+    var tdA = document.createElement("td");
+    tdA.appendChild(makeEditBtn(i));
+    var del = makeDelBtn(i);
+    del.style.marginLeft = "5px";
+    tdA.appendChild(del);
+    tr.appendChild(tdA);
+    body.appendChild(tr);
+
+    var card = document.createElement("div");
+    card.className = "card";
+    var nm = document.createElement("p");
+    nm.className = "nm";
+    nm.textContent = (i + 1) + ". " + (r[0] || "");
+    card.appendChild(nm);
+    var lines = [
+      ["শ্রেণি", r[2]], ["গ্রুপ", r[3]], ["ব্যাচের সময়", r[4]],
+      ["স্কুল/কলেজ", r[1]], ["শিক্ষার্থীর মোবাইল নম্বর", r[11]],
+      ["মাতার মোবাইল নম্বর", r[12]], ["পিতার মোবাইল নম্বর", r[13]],
+      ["জন্ম তারিখ", r[9]], ["রক্তের গ্রুপ", r[10]]
+    ];
+    lines.forEach(function(pair){
+      if (!pair[1]) return;
+      var row = document.createElement("div");
+      row.className = "row";
+      var b = document.createElement("b");
+      b.textContent = pair[0] + ": ";
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(pair[1]));
+      card.appendChild(row);
+    });
+    var acts = document.createElement("div");
+    acts.className = "acts";
+    acts.appendChild(makeEditBtn(i));
+    acts.appendChild(makeDelBtn(i));
+    card.appendChild(acts);
+    cards.appendChild(card);
+  });
+}
+function renderAll(){ renderStudent(); renderAdmin(); }
+function makeEditBtn(i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "small";
+  b.textContent = "বদলান";
+  b.onclick = function(){ loadEdit(i); };
+  return b;
+}
+function makeDelBtn(i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "small danger";
+  b.textContent = "মুছুন";
+  b.onclick = function(){ deleteRecord(i); };
+  return b;
+}
+
+/* ---------- Excel পড়া / লেখা ---------- */
+function loadWorkbook(data, name){
+  if (typeof XLSX === "undefined") throw new Error("ইন্টারনেট থেকে দরকারি অংশ লোড হয়নি। ইন্টারনেট চালু করে পেজটি আবার খুলুন।");
+  var wb = XLSX.read(data, { type: "array", cellDates: true });
+  var found = null;
+  for (var s = 0; s < wb.SheetNames.length; s++){
+    var sn = wb.SheetNames[s];
+    var arr = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: "", raw: true });
+    for (var r = 0; r < Math.min(arr.length, 10); r++){
+      var values = arr[r].map(normHeader);
+      var map = headers.map(function(h){ return values.indexOf(normHeader(h)); });
+      if (map.every(function(x){ return x >= 0; })){ found = { sn: sn, arr: arr, headerRow: r, map: map }; break; }
+    }
+    if (found) break;
+  }
+  if (!found) throw new Error("এই Excel ফাইলে শিক্ষার্থীর ১৫টি কলাম পাওয়া যায়নি। সঠিক ফাইলটি বাছুন।");
+  workbook = wb; sheetName = found.sn; fileName = name || fileName;
+  var excelRecords = found.arr.slice(found.headerRow + 1)
+    .filter(function(row){ return row.some(function(v){ return String(v == null ? "" : v).trim() !== ""; }); })
+    .map(function(row){ return normalizeRecord(found.map.map(function(col){ return row[col] == null ? "" : row[col]; })); });
+  // Excel-এর তথ্য আর এই ব্রাউজারে জমা দেওয়া তথ্য একসাথে মেলান — একই নাম+মোবাইল দুইবার রাখবেন না
+  var merged = [], seen = {};
+  excelRecords.concat(records).forEach(function(r){
+    var k = recordKey(r);
+    // মোবাইল না থাকলে নাম+শ্রেণি দিয়ে আলাদা করুন, যাতে আলাদা শিক্ষার্থী বাদ না পড়ে
+    if (!r[11]) k = k + "|" + (r[2] || "") + "|" + (r[1] || "");
+    if (seen[k]) return;
+    seen[k] = true; merged.push(r);
+  });
+  records = merged;
+  saveLocal();
+  editIndex = -1; dirty = false;
+  $("studentForm").reset();
+  $("submitBtn").textContent = "তথ্য যোগ করুন";
+  renderAll();
+}
+
+async function connect(){
+  if (!window.showOpenFilePicker){
+    status("এই ব্রাউজারে সরাসরি মূল ফাইলে Save হবে না। “Excel ফাইল খুলুন (ফোনের জন্য)” চাপুন, কাজ শেষে Download করুন। ল্যাপটপের Chrome/Edge-এ সরাসরি Save হবে।");
+    return;
+  }
+  status("এখন ফাইল বাছার ঘর খুলবে — আপনার Excel ফাইলটি (Student_Data_Table_S.A.xlsx) বাছুন। তারপর অনুমতি চাইলে “Allow” / অনুমতি দিন, তাহলেই তথ্য সরাসরি ওই ফাইলে Save হবে।");
+  try {
+    var picked = await window.showOpenFilePicker({
+      multiple: false,
+      types: [{ description: "Excel Workbook", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }]
+    });
+    var handle = picked[0];
+    var f = await handle.getFile();
+    if (handle.requestPermission){
+      var perm = await handle.requestPermission({ mode: "readwrite" });
+      if (perm !== "granted"){ status("ফাইলে লেখার অনুমতি দেওয়া হয়নি। আবার Connect করে অনুমতি দিন।"); return; }
+    }
+    loadWorkbook(await f.arrayBuffer(), f.name);
+    fileHandle = handle;
+    status("Connect হয়ে গেছে: " + f.name + " — " + records.length + " জন শিক্ষার্থীর তথ্য পাওয়া গেছে। এখন তথ্য যোগ করলেই মূল ফাইলে Save হবে।", "ok");
+  } catch (e){
+    if (e.name !== "AbortError") status("ফাইল খোলা যায়নি: " + e.message);
+  }
+}
+$("connectBtn").onclick = connect;
+$("openBtn").onclick = function(){ $("fileInput").click(); };
+$("fileInput").onchange = async function(e){
+  var f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    loadWorkbook(await f.arrayBuffer(), f.name);
+    fileHandle = null;
+    status("ফাইল খুলেছে: " + f.name + " — " + records.length + " জন শিক্ষার্থীর তথ্য পাওয়া গেছে। কাজ শেষে “আপডেট Excel Download করুন” চাপতে হবে।", "ok");
+  } catch (err){ status("ফাইল খোলা যায়নি: " + err.message); }
+};
+
+function buildWorkbook(){
+  if (typeof XLSX === "undefined") throw new Error("ইন্টারনেট থেকে দরকারি অংশ লোড হয়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।");
+  var rows = records.map(function(r){
+    return r.map(function(v, i){
+      if (i === 9 && /^\d{4}-\d{2}-\d{2}$/.test(v)){
+        var p = v.split("-").map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      return v;
+    });
+  });
+  var ws = XLSX.utils.aoa_to_sheet([headers].concat(rows), { cellDates: true });
+  ws["!cols"] = [24,28,12,14,14,22,22,30,13,15,13,17,17,17,30].map(function(w){ return { wch: w }; });
+  ws["!autofilter"] = { ref: "A1:O" + Math.max(1, records.length + 1) };
+  ws["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+  for (var r = 2; r <= records.length + 1; r++){
+    var dateCell = ws["J" + r];
+    if (dateCell) dateCell.z = "yyyy-mm-dd";
+    ["L","M","N"].forEach(function(col){
+      var c = ws[col + r];
+      if (c){ c.t = "s"; c.z = "@"; }
+    });
+  }
+  workbook = workbook || XLSX.utils.book_new();
+  if (workbook.SheetNames.indexOf(sheetName) < 0) XLSX.utils.book_append_sheet(workbook, ws, sheetName);
+  else workbook.Sheets[sheetName] = ws;
+  if (workbook.Props){
+    if (!(workbook.Props.ModifiedDate instanceof Date) || isNaN(workbook.Props.ModifiedDate)) workbook.Props.ModifiedDate = new Date();
+    if (!(workbook.Props.CreatedDate instanceof Date) || isNaN(workbook.Props.CreatedDate)) workbook.Props.CreatedDate = new Date();
+  }
+  return XLSX.write(workbook, { bookType: "xlsx", type: "array", cellDates: true });
+}
+
+async function saveDirect(){
+  if (fileHandle.requestPermission){
+    var permission = await fileHandle.requestPermission({ mode: "readwrite" });
+    if (permission !== "granted") throw new Error("ফাইলে লেখার অনুমতি দেওয়া হয়নি।");
+  }
+  var data = buildWorkbook();
+  var writable = await fileHandle.createWritable();
+  await writable.write(data);
+  await writable.close();
+  dirty = false;
+}
+async function persistAfterChange(successMsg){
+  saveLocal();
+  if (fileHandle){
+    try {
+      await saveDirect();
+      status(successMsg + " মূল Excel ফাইলেই Save হয়ে গেছে।", "ok");
+      return true;
+    } catch (e){
+      dirty = true;
+      status("তথ্য পেজে আছে, কিন্তু মূল Excel ফাইলে Save হয়নি: " + e.message + " ফাইলটি Excel-এ খোলা থাকলে বন্ধ করে আবার চেষ্টা করুন, অথবা Download করুন।");
+      return false;
+    }
+  }
+  dirty = true;
+  status(successMsg + " এখন “আপডেট Excel Download করুন” চাপুন, না হলে তথ্য ফাইলে যাবে না।");
+  return false;
+}
+
+$("downloadBtn").onclick = function(){
+  try {
+    var data = buildWorkbook();
+    var blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = fileName || "Student_Data_Table_S.A.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    dirty = false;
+    status("আপডেট Excel Download হয়ে গেছে। Download করা ফাইলটাই এখন নতুন মূল ফাইল হিসেবে রাখুন।", "ok");
+  } catch (e){ status("Download করা যায়নি: " + e.message); }
+};
+
+function loadEdit(i){
+  editIndex = i;
+  var classSel = $("f2");
+  var cv = records[i][2] || "";
+  if (cv && CLASSES.indexOf(cv) < 0){
+    var exists = false;
+    for (var k = 0; k < classSel.options.length; k++) if (classSel.options[k].value === cv) exists = true;
+    if (!exists){
+      var o = document.createElement("option");
+      o.value = cv; o.textContent = cv;
+      classSel.appendChild(o);
+    }
+  }
+  records[i].forEach(function(v, n){ $("f" + n).value = v == null ? "" : v; });
+  if (!$("f3").value) $("f3").value = "Science";
+  $("submitBtn").textContent = "বদলানো তথ্য Save করুন";
+  $("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("f0").focus();
+}
+
+async function deleteRecord(i){
+  var name = records[i][0] || "এই শিক্ষার্থী";
+  if (!(await askConfirm(name + "-এর তথ্য মুছে ফেলবেন?"))) return;
+  var backup = records.slice();
+  records.splice(i, 1);
+  saveLocal();
+  if (editIndex === i){
+    editIndex = -1;
+    $("studentForm").reset();
+    $("submitBtn").textContent = "তথ্য যোগ করুন";
+  }
+  renderAll();
+  var saved = await persistAfterChange("তথ্য মুছে গেছে।");
+  if (fileHandle && !saved){
+    records = backup;
+    saveLocal();
+    dirty = false;
+    renderAll();
+    status("মূল Excel ফাইলে Save হয়নি, তাই তথ্য মোছা হয়নি। ফাইলটি Excel-এ খোলা থাকলে বন্ধ করে আবার চেষ্টা করুন।");
+  }
+}
+
+$("studentForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+  var record = headers.map(function(_, i){
+    var v = $("f" + i).value.trim();
+    return (i >= 11 && i <= 13) ? normalizeMobile(v) : v;
+  });
+  if (!record[3]) record[3] = "Science";
+  if (!record[0]){ status("শিক্ষার্থীর নাম লিখুন।"); return; }
+  for (var k = 0; k < [11,12,13].length; k++){
+    var i = [11,12,13][k];
+    if (record[i] && !/^01\d{9}$/.test(record[i])){
+      status(bn[i] + " ঠিক করে লিখুন। মোবাইল নম্বর 01 দিয়ে শুরু হয়ে মোট ১১টি সংখ্যা হবে।");
+      $("f" + i).focus();
+      return;
+    }
+  }
+  var duplicate = records.findIndex(function(r, i){
+    return i !== editIndex && record[11] && r[11] === record[11] &&
+      r[0].trim().toLowerCase() === record[0].trim().toLowerCase();
+  });
+  if (duplicate >= 0 && !(await askConfirm("একই নাম ও একই মোবাইল নম্বরের তথ্য আগেই আছে। তবুও যোগ করবেন?"))) return;
+  var wasEdit = editIndex >= 0;
+  if (wasEdit) records[editIndex] = record; else records.push(record);
+  saveLocal();
+  editIndex = -1;
+  $("studentForm").reset();
+  $("submitBtn").textContent = "তথ্য যোগ করুন";
+  renderAll();
+  await persistAfterChange(wasEdit ? "তথ্য বদলে গেছে।" : "নতুন শিক্ষার্থীর তথ্য যোগ হয়েছে।");
+});
+
+/* ---------- শিক্ষার্থীদের নিজের ফর্ম (সামনের পেজে) ---------- */
+$("publicForm").addEventListener("submit", async function(event){
+  event.preventDefault();
+  var errEl = $("publicErr"), msgEl = $("publicMsg");
+  errEl.textContent = ""; msgEl.textContent = "";
+  var record = headers.map(function(_, i){
+    var el = $("pf" + i);
+    var v = el ? el.value.trim() : "";
+    return (i >= 11 && i <= 13) ? normalizeMobile(v) : v;
+  });
+  if (!record[3]) record[3] = "Science";
+  record = normalizeRecord(record);
+  if (!record[0]){ errEl.textContent = "শিক্ষার্থীর নামের ঘরটি পূরণ করুন।"; $("pf0").focus(); return; }
+  for (var k = 0; k < [11,12,13].length; k++){
+    var i = [11,12,13][k];
+    if (record[i] && !/^01\d{9}$/.test(record[i])){
+      errEl.textContent = bn[i] + " ঠিক করে লিখুন। মোবাইল নম্বর 01 দিয়ে শুরু হয়ে মোট ১১টি সংখ্যা হবে।";
+      $("pf" + i).focus();
+      return;
+    }
+  }
+  var duplicate = records.findIndex(function(r){
+    return record[11] && r[11] === record[11] && r[0].trim().toLowerCase() === record[0].trim().toLowerCase();
+  });
+  if (duplicate >= 0 && !(await askConfirm("একই নাম ও একই মোবাইল নম্বরের তথ্য আগেই জমা দেওয়া আছে। তবুও আবার জমা দেবেন?"))) return;
+  records.push(record);
+  saveLocal();
+  $("publicForm").reset();
+  var pf3 = $("pf3"); if (pf3) pf3.value = "Science";
+  renderAll();
+  if (fileHandle){
+    try { await saveDirect(); }
+    catch(e){ dirty = true; }
+  } else {
+    // Excel Connect শুধু অ্যাডমিনের কাজ; শিক্ষার্থীর তথ্য এই ব্রাউজারেই থেকে যাবে
+    dirty = false;
+  }
+  msgEl.textContent = "ধন্যবাদ! আপনার তথ্য জমা দেওয়া হয়েছে। নিচের তালিকায় আপনার নাম দেখতে পাবেন।";
+  $("publicFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("publicCancelBtn").onclick = function(){
+  $("publicForm").reset();
+  var pf3 = $("pf3"); if (pf3) pf3.value = "Science";
+  $("publicErr").textContent = ""; $("publicMsg").textContent = "";
+};
+$("cancelBtn").onclick = function(){
+  editIndex = -1;
+  $("studentForm").reset();
+  $("submitBtn").textContent = "তথ্য যোগ করুন";
+};
+$("search").oninput = renderStudent;
+$("classFilter").onchange = renderStudent;
+window.addEventListener("beforeunload", function(e){
+  if (!dirty) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
+
+setup();
+loadLocal();
+var pf3init = $("pf3"); if (pf3init) pf3init.value = "Science";
+renderAll();
+if (!window.showOpenFilePicker){
+  status("ফোনে আছেন মনে হচ্ছে। “Excel ফাইল খুলুন (ফোনের জন্য)” চাপুন। তথ্য যোগ করে শেষে “আপডেট Excel Download করুন” চাপুন।");
+}
+</script>
+</body>
+</html>
